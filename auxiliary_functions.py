@@ -16,6 +16,16 @@ def k_conjugate(p, k):
     ct = Core(ct, k)
     return ct.to_bounded_partition()
 
+#Input: reduced words r1 and r2 for an k-affine permutation 
+#Output: True if and only if the words correspond to transpose tableaux on the corresponding cores
+def is_transpose(r1, r2, k):
+    if len(r1) != len(r2):
+        return False
+    for i in range(len(r1)):
+        if (r2[i] % k) != ((-r1[i]) % k):
+            return False
+    return True
+
 #Input: a (k-1)-bounded partitiion p
 #Output: True if p is binomial, and False if it is not (as in equation eq:kbd)
 def is_binomial(p,k):
@@ -29,6 +39,19 @@ def is_binomial(p,k):
     elif p[n+1] == 1:
         return True
     return False
+
+#Input: a (k-1)-bounded partitiion p
+#Output: True if p is hypercube, and False if it is not
+def is_hypercube(p, k):
+    if k != 4:
+        return False
+    if p[0] > 2:
+        return False
+    if len(p) <= 2:
+        return True
+    if p[-3] == 1:
+        return False
+    return True
 
 #Input: a natural number N
 #Output: the number N/3 - (2*sqrt(N))/3 appearing in Theorem thm:bochert
@@ -134,3 +157,92 @@ def mon(p, k):
         gens[(i+1)] = perm
 
     return gens
+
+#Input: a pair of (k-1)-bounded partitions lam1 and lam2 with g boxes
+#Output: True if the action of BK_g on viable pairs of tableaux with these shapes is transitive
+def pair_transitive(lam1, lam2, k):
+    lam1 = Partition(lam1)
+    lam2 = Partition(lam2)
+    A = AffinePermutationGroup(['A',k - 1,1])
+    w1 = lam1.from_kbounded_to_reduced_word(k-1)
+    w2 = lam2.from_kbounded_to_reduced_word(k-1)
+    p1 = A.from_word(w1)
+    p2 = A.from_word(w2)
+    R1 = p1.reduced_words()
+    R2 = p2.reduced_words()
+    for r1 in R1:
+        r1.reverse()
+    for r2 in R2:
+        r2.reverse()
+
+    #make a list of viable pairs
+    V = []
+    for r1 in R1:
+        for r2 in R2:
+            if r1 != r2 and not is_transpose(r1, r2, k):
+                V.append((r1, r2))
+    n = len(V)
+    #for v in range(len(V)):
+    #    print(v+1, V[v])
+
+    Vi = {(tuple(V[i][0]), tuple(V[i][1])) : i for i in range(len(V))}
+
+    #R1i = {tuple(R1[i]):i for i in range(len(R1))}
+    #R2i = {tuple(R2[i]):i for i in range(len(R2))}
+
+    n1 = len(R1)
+    n2 = len(R2)
+
+    c1 = len(R1[-1])
+    c2 = len(R2[-1])
+    assert c1 == c2
+
+    gens = []
+
+    #go through each possible toggle between i+1 and i+2 at distance m
+    for i in range(c1 - 1):
+        for m in range(2, floor((k + 2)/2)):
+            perm = []
+            for j in range(n):
+                if (V[j][0][i] - V[j][0][i + 1]) % k in (m, k - m):
+                    new1 = V[j][0][:i] + [V[j][0][i + 1], V[j][0][i]] + V[j][0][i + 2:]
+                else:
+                    new1 = V[j][0]
+                if (V[j][1][i] - V[j][1][i + 1]) % k in (m, k - m):
+                    new2 = V[j][1][:i] + [V[j][1][i + 1], V[j][1][i]] + V[j][1][i + 2:]
+                else:
+                    new2 = V[j][1]
+                perm.append(Vi[(tuple(new1), tuple(new2))]+1)
+
+            #the permutation perm is associate to the toggle between i+1 and i+2 at distance m
+            gens.append(perm)
+	
+    #go through the possible braids between i+1, i+2, i+3
+    for i in range(c1 - 2):
+        perm = []
+        for j in range(n):
+            if V[j][0][i] == V[j][0][i + 2] and (V[j][0][i] - V[j][0][i + 1]) % k in (1, k - 1):
+                new1 = V[j][0][:i] + [V[j][0][i + 1], V[j][0][i], V[j][0][i + 1]] + V[j][0][i + 3:]
+            else:
+                new1 = V[j][0]
+            if V[j][1][i] == V[j][1][i + 2] and (V[j][1][i] - V[j][1][i + 1]) % k in (1, k - 1):
+                new2 = V[j][1][:i] + [V[j][1][i + 1], V[j][1][i], V[j][1][i + 1]] + V[j][1][i + 3:]
+            else:
+                new2 = V[j][1]
+            perm.append(Vi[(tuple(new1), tuple(new2))]+1)
+		
+        #the permutation perm is associate to the braid between i+1, i+2 and i+3
+        gens.append(perm)
+
+    #for g in gens:
+    #    print(g)
+
+    S = SymmetricGroup(n)
+    Sgens = [S(g) for g in gens]
+
+    for g in Sgens:
+        assert(g.order() in (1, 2))
+	
+    G = S.subgroup(Sgens)
+
+    return G.is_transitive()

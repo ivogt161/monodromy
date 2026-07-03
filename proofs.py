@@ -1,3 +1,18 @@
+#proof of Lemma lem:small_base_case
+for k in range(4, 10):
+    print("k is", k)
+    if k == 4:
+        Max = 9
+    if k > 4:
+        Max = 8
+    for g in range(1, Max +1):
+        print("g is", g)
+        for lam1 in Partitions(g, max_part=k-1):
+            for lam2 in Partitions(g, max_part=k-1):
+                if  not is_binomial(lam1, k) or not is_binomial(lam2, k):
+                    if not is_hypercube(lam1, k) or not is_hypercube(lam2, k):
+                        assert pair_transitive(lam1, lam2, k)
+
 #proof of Lemma lem:1good_braid_k4
 for lam in Partitions(12, max_part=3):
     if lam != [1] * 12 and k_conjugate(lam, 4) != [1] * 12:
