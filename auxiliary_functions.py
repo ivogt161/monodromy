@@ -166,7 +166,47 @@ def mongroup(p, k):
     return S.subgroup(Sgens)
 
 def monpairgroup(p, k):
-    pass #finish me!
+    p = Partition(p)
+    if p != k_conjugate(p,k):
+        raise ValueError("Partition was not self-dual")
+    gens, R = mon(p,k,returnwords=True)
+    print(gens)
+    N = len(R)
+    #now we listify everything
+    mydict = {tuple(r): i for i,r in enumerate(R)}
+    listoduals = []
+    for r in R:
+        conj = tuple((-x)%k for x in r)
+        assert conj in mydict
+        listoduals.append(mydict[conj])
+    for i in range(N):
+        assert listoduals[listoduals[i]] == i
+        assert is_transpose(R[i],R[listoduals[i]],k)
+        assert listoduals[i] != i
+    reps = []
+    pairlabels = []
+    for i in range(N):
+        if listoduals[i] > i:
+            pairlabels.append(len(reps))
+            reps.append(i)
+        else:
+            pairlabels.append(pairlabels[listoduals[i]])
+    assert N == 2 * len(reps)
+    assert N == len(pairlabels)
+    print(pairlabels)
+    pairgens = []
+    for w in gens.values():
+        for i in range(N):
+            assert listoduals[w[i] - 1] == w[listoduals[i]] - 1
+        induced_w = []
+        for rep in reps:
+            image = w[rep] - 1
+            imagepairlabel = pairlabels[image]
+            induced_w.append(imagepairlabel+1)
+        pairgens.append(induced_w)
+    S = SymmetricGroup(len(reps))
+    Sgens = [S(w) for w in pairgens]
+    return S.subgroup(Sgens)
 
 #Input: a pair of (k-1)-bounded partitions lam1 and lam2 with g boxes
 #Output: True if the action of BK_g on viable pairs of tableaux with these shapes is transitive
