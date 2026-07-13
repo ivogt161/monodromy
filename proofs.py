@@ -23,8 +23,23 @@ for lam in Partitions(12, max_part=3):
 for lam in Partitions(14, max_part=3):
     if lam != [1] * 14 and k_conjugate(lam, 4) != [1] * 14:
         assert moved_braid(5, lam, 4) < 2 * few(ennum(lam, 4)/2)
-        
 
+#proof of Lemma lem:2good_braid_k4
+for lam in Partitions(7, max_part=3):
+    if not is_binomial(lam, 4) and not is_hypercube(lam, 4):
+        assert moved_braid(5, lam, 4) > 0
+
+#proof of Lemma lem:4
+for g in range(1,14):
+    print(g)
+    for lam in Partitions(g, max_part=3):
+        if is_binomial(lam,4) or is_hypercube(lam, 4):
+            continue
+        if lam == k_conjugate(lam, 4):
+            continue #still need to implement this one
+        else:
+            G = mongroup(lam,4)
+        assert contains_an(G, len(G.domain()))
 
 #proof of Lemmas lem:good_braids_567 and lem:nonspecial_nonzero
 #k=5
@@ -97,7 +112,7 @@ for lam in Partitions(15, max_part=7):
     if moved54 == 0 and moved64 == 0:
         assert is_binomial(lam, 8)
 
-#k=9 
+#k=9
 for lam in Partitions(14, max_part=8):
     moved64 = moved_toggle(6, 4, lam, 9)
     if lam != [1] * 14 and k_conjugate(lam, 9) != [1] * 14:

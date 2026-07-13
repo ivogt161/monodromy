@@ -1,5 +1,5 @@
 #Inputs: natural numbers k, a, g
-#Output: the set of partitions S_{k,a} of size g from the definition in equation eq:Ska 
+#Output: the set of partitions S_{k,a} of size g from the definition in equation eq:Ska
 def mathcalS(k, a, g):
     S = []
     for x in range(1, g//a + 1):
@@ -16,7 +16,7 @@ def k_conjugate(p, k):
     ct = Core(ct, k)
     return ct.to_bounded_partition()
 
-#Input: reduced words r1 and r2 for an k-affine permutation 
+#Input: reduced words r1 and r2 for an k-affine permutation
 #Output: True if and only if the words correspond to transpose tableaux on the corresponding cores
 def is_transpose(r1, r2, k):
     if len(r1) != len(r2):
@@ -75,7 +75,7 @@ def moved(tau):
     return len(S.domain()) - len(H.fixed_points())
 
 #Inputs: p is a (k-1)-bounded partition, (n,a) index a commutation in BK_{|p|} as in FIXME (n and n+1 are commuted when they are at distance +/-a mod k)
-#Output: the number of k-tableaux on core(p) (equivalently, reduced words for the corresponding affine symmetric group element) that are moved by the commutation C_{n,a} 
+#Output: the number of k-tableaux on core(p) (equivalently, reduced words for the corresponding affine symmetric group element) that are moved by the commutation C_{n,a}
 def moved_toggle(n, a, p, k):
     if a % k == 1 or a % k == -1:
         raise ValueError("Not a toggle distance")
@@ -93,7 +93,7 @@ def moved_toggle(n, a, p, k):
     return M
 
 #Inputs: p is a (k-1)-bounded partition, n indexes a braid in BK_{|p|} as in FIXME (n, n+1, and n+2 are braided when their distances allow)
-#Output: the number of k-tableaux on core(p) (equivalently, reduced words for the corresponding affine symmetric group element) that are moved by the braid B_n 
+#Output: the number of k-tableaux on core(p) (equivalently, reduced words for the corresponding affine symmetric group element) that are moved by the braid B_n
 def moved_braid(n, p, k):
     p = Partition(p)
     w = p.from_kbounded_to_reduced_word(k-1)
@@ -108,12 +108,12 @@ def moved_braid(n, p, k):
         if (r[n] - (j+1)) % k == 0 or (r[n] - (j-1)) % k == 0:
             if (r[n+1] - j) % k == 0:
                 M += 1
-    
+
     return M
 
 #Input: p is a (k-1)-bounded permutation
 #Output: the generators of the combinatorial monodromy group as a dictionary whose keys are either (n, a) for the commutation C_{n,a} or (n) for the braid B_n
-def mon(p, k):
+def mon(p, k, returnwords=False):
     p = Partition(p)
     w = p.from_kbounded_to_reduced_word(k-1)
     A = AffinePermutationGroup(['A', k-1, 1])
@@ -143,7 +143,7 @@ def mon(p, k):
 
             #the permutation perm is associate to the toggle between i+1 and i+2 at distance m
             gens[(i+1,m)] = perm
-	
+
     for i in range(c - 2):
         perm = []
         for j in range(n):
@@ -152,11 +152,21 @@ def mon(p, k):
                 perm.append(Ri[tuple(new)] + 1)
             else:
                 perm.append(j + 1)
-		
+
         #the permutation perm is associate to the braid between i+1, i+2 and i+3
         gens[(i+1)] = perm
-
+    if returnwords:
+        return gens, R
     return gens
+
+def mongroup(p, k):
+    gens, R = mon(p,k,returnwords=True)
+    S = SymmetricGroup(len(R))
+    Sgens = [S(w) for w in gens.values()]
+    return S.subgroup(Sgens)
+
+def monpairgroup(p, k):
+    pass #finish me!
 
 #Input: a pair of (k-1)-bounded partitions lam1 and lam2 with g boxes
 #Output: True if the action of BK_g on viable pairs of tableaux with these shapes is transitive
@@ -216,7 +226,7 @@ def pair_transitive(lam1, lam2, k):
 
             #the permutation perm is associate to the toggle between i+1 and i+2 at distance m
             gens.append(perm)
-	
+
     #go through the possible braids between i+1, i+2, i+3
     for i in range(c1 - 2):
         perm = []
@@ -230,7 +240,7 @@ def pair_transitive(lam1, lam2, k):
             else:
                 new2 = V[j][1]
             perm.append(Vi[(tuple(new1), tuple(new2))]+1)
-		
+
         #the permutation perm is associate to the braid between i+1, i+2 and i+3
         gens.append(perm)
 
@@ -242,7 +252,9 @@ def pair_transitive(lam1, lam2, k):
 
     for g in Sgens:
         assert(g.order() in (1, 2))
-	
-    G = S.subgroup(Sgens)
 
+    G = S.subgroup(Sgens)
     return G.is_transitive()
+
+def contains_an(G,n):
+        return 2 * G.order() >= factorial(n)
