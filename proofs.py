@@ -202,3 +202,21 @@ for lam in Partitions(13, max_part=11):
         assert moved54 < 2 * few(ennum(lam, 12)/2) and moved64 < 2 * few(ennum(lam, 12)/2)
     if moved54 == 0 and moved64 == 0:
         assert is_binomial(lam, 12)
+
+#k=13
+for lam in Partitions(13, max_part=12):
+    moved54 = moved_toggle(5, 4, lam, 13)
+    moved64 = moved_toggle(6, 4, lam, 13)
+    if lam != [1] * 13 and k_conjugate(lam, 13) != [1] * 13:
+        assert moved54 < 2 * few(ennum(lam, 13)/2) and moved64 < 2 * few(ennum(lam, 13)/2)
+    if moved54 == 0 and moved64 == 0:
+        assert is_binomial(lam, 13)
+
+#k=14+
+for lam in Partitions(13, max_part=13):
+    moved54 = moved_toggle(5, 4, lam, 14)
+    moved64 = moved_toggle(6, 4, lam, 14)
+    if lam != [1] * 13 and k_conjugate(lam, 14) != [1] * 13:
+        assert moved54 < 2 * few(ennum(lam, 14)/2) and moved64 < 2 * few(ennum(lam, 14)/2)
+    if moved54 == 0 and moved64 == 0:
+        assert is_binomial(lam, 14)
