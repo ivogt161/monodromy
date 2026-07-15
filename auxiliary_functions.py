@@ -170,7 +170,6 @@ def monpairgroup(p, k):
     if p != k_conjugate(p,k):
         raise ValueError("Partition was not self-dual")
     gens, R = mon(p,k,returnwords=True)
-    print(gens)
     N = len(R)
     #now we listify everything
     mydict = {tuple(r): i for i,r in enumerate(R)}
@@ -193,7 +192,6 @@ def monpairgroup(p, k):
             pairlabels.append(pairlabels[listoduals[i]])
     assert N == 2 * len(reps)
     assert N == len(pairlabels)
-    print(pairlabels)
     pairgens = []
     for w in gens.values():
         for i in range(N):

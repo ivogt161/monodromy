@@ -36,7 +36,7 @@ for g in range(1,14):
         if is_binomial(lam,4) or is_hypercube(lam, 4):
             continue
         if lam == k_conjugate(lam, 4):
-            continue #still need to implement this one
+            G = monpairgroup(lam,4)
         else:
             G = mongroup(lam,4)
         assert contains_an(G, len(G.domain()))
@@ -81,6 +81,14 @@ for lam in mathcalS(5, 2, 11):
     M = C22 * ((C32 * C22)^2 * C32 * C42)^2
     assert 0 < moved(M) < 2 * few(ennum(lam, 5)/2)
 
+#k, a = 6, 2
+for lam in mathcalS(6, 2, 11):
+    S = SymmetricGroup(ennum(lam, 6))
+    Mon = mon(lam, 6)
+    C22 = S(Mon[(2,2)])
+    C33 = S(Mon[(3,3)])
+    M = (C22 * C33)^3
+    assert 0 < moved(M) < 2 * few(ennum(lam, 6)/2)
 
 #k, a = 6, 3
 for lam in mathcalS(6, 3, 10):
@@ -91,7 +99,6 @@ for lam in mathcalS(6, 3, 10):
     M = (C63 * C52)^3
     assert 0 < moved(M) < 2 * few(ennum(lam, 6)/2)
 
-
 #k, a = 7, 2
 for lam in mathcalS(7, 2, 11):
     S = SymmetricGroup(ennum(lam, 7))
@@ -101,6 +108,47 @@ for lam in mathcalS(7, 2, 11):
     M = (C63 * C72)^3
     assert 0 < moved(M) < 2 * few(ennum(lam, 7)/2)
 
+#k, a = 7, 3
+for lam in mathcalS(7, 3, 11):
+    S = SymmetricGroup(ennum(lam, 7))
+    Mon = mon(lam, 7)
+    C43 = S(Mon[(4,3)])
+    C53 = S(Mon[(5,3)])
+    M = (C43 * C53)^2
+    assert 0 < moved(M) < 2 * few(ennum(lam, 7)/2)
+
+
+#Proof of Lemma lem:567
+for g in range(1,13):
+    print(g)
+    for lam in Partitions(g, max_part=4):
+        if is_binomial(lam,5):
+            continue
+        if lam == k_conjugate(lam, 5):
+            G = monpairgroup(lam,5)
+        else:
+            G = mongroup(lam,5)
+        assert contains_an(G, len(G.domain()))
+for g in range(1,14):
+    print(g)
+    for lam in Partitions(g, max_part=5):
+        if is_binomial(lam,6):
+            continue
+        if lam == k_conjugate(lam, 6):
+            G = monpairgroup(lam,6)
+        else:
+            G = mongroup(lam,6)
+        assert contains_an(G, len(G.domain()))
+for g in range(1,13):
+    print(g)
+    for lam in Partitions(g, max_part=6):
+        if is_binomial(lam,7):
+            continue
+        if lam == k_conjugate(lam, 7):
+            G = monpairgroup(lam,7)
+        else:
+            G = mongroup(lam,7)
+        assert contains_an(G, len(G.domain()))
 
 #Proofs of Lemma lem:special_commutation
 #k=8
