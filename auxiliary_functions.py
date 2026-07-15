@@ -84,7 +84,8 @@ def moved_toggle(n, a, p, k):
     A = AffinePermutationGroup(['A', k-1, 1])
     w = A.from_word(w)
     R = w.reduced_words()
-
+    if p.size()<n+1:
+        return 0
     M = 0
     for r in R:
         r.reverse()
@@ -100,7 +101,8 @@ def moved_braid(n, p, k):
     A = AffinePermutationGroup(['A', k-1, 1])
     w = A.from_word(w)
     R = w.reduced_words()
-
+    if p.size() < n+2:
+        return 0
     M = 0
     for r in R:
         r.reverse()

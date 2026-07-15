@@ -127,6 +127,8 @@ for g in range(1,13):
         if lam == k_conjugate(lam, 5):
             G = monpairgroup(lam,5)
         else:
+            if 0 < moved_braid(5,lam,5) < few(ennum(lam,5)) or 0 < moved_braid(6,lam,5) < few(ennum(lam,5)):
+                continue
             G = mongroup(lam,5)
         assert contains_an(G, len(G.domain()))
 for g in range(1,14):
@@ -137,6 +139,8 @@ for g in range(1,14):
         if lam == k_conjugate(lam, 6):
             G = monpairgroup(lam,6)
         else:
+            if 0 < moved_braid(6,lam,6) < few(ennum(lam,6)) or 0 < moved_braid(7,lam,6) < few(ennum(lam,6)):
+                continue
             G = mongroup(lam,6)
         assert contains_an(G, len(G.domain()))
 for g in range(1,13):
@@ -147,6 +151,8 @@ for g in range(1,13):
         if lam == k_conjugate(lam, 7):
             G = monpairgroup(lam,7)
         else:
+            if 0 < moved_braid(7,lam,7) < few(ennum(lam,7)) or 0 < moved_braid(8,lam,7) < few(ennum(lam,7)):
+                continue
             G = mongroup(lam,7)
         assert contains_an(G, len(G.domain()))
 
