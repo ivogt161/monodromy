@@ -1,8 +1,23 @@
+####### Section 5 #######
+
+#proof of Lemmalem:small_N
+k=4
+for g in range(5):
+    for lam in Partitions(g, max_part = k-1):
+        if ennum(lam, k) == 2:
+            assert lam in [[2, 2], [2, 1], [2, 1, 1]]
+k=5
+for g in range(5):
+    for lam in Partitions(g, max_part = k-1):
+        if ennum(lam, k) == 2:
+            assert lam in [[2, 2], [2, 1]]          
+
+
 #proof of Lemma lem:small_base_case
 for k in range(4, 10):
     print("k is", k)
     if k == 4:
-        Max = 9
+        Max = 10
     if k > 4:
         Max = 8
     for g in range(1, Max +1):
@@ -13,13 +28,10 @@ for k in range(4, 10):
                     if not is_hypercube(lam1, k) or not is_hypercube(lam2, k):
                         assert pair_transitive(lam1, lam2, k)
 
+
+####### Section 6 #######
+
 #proof of Lemma lem:1good_braid_k4
-for lam in Partitions(12, max_part=3):
-    if lam != [1] * 12 and k_conjugate(lam, 4) != [1] * 12:
-        assert moved_braid(5, lam, 4) < few(ennum(lam, 4))
-
-
-#proof of Lemma lem:1good_braid_k4 pairs case
 for lam in Partitions(14, max_part=3):
     if lam != [1] * 14 and k_conjugate(lam, 4) != [1] * 14:
         assert moved_braid(5, lam, 4) < 2 * few(ennum(lam, 4)/2)
@@ -49,7 +61,7 @@ for lam in Partitions(13, max_part=4):
     if lam != [1]*13 and k_conjugate(lam, 5) != [1]*13:
         assert moved567 < 2 * few(ennum(lam, 5)/2) and moved678 < 2 * few(ennum(lam, 5)/2)
     if moved567 == 0 and moved678 == 0:
-        assert is_binomial(lam, 5) or lam in mathcalS(5, 2, 13) or k_conjugate(lam, 5) in mathcalS(5, 2, 13)
+        assert is_binomial(lam, 5) or is_fully_commutative(lam, 5)
 
 #k=6
 for lam in Partitions(14, max_part=5):
@@ -58,7 +70,7 @@ for lam in Partitions(14, max_part=5):
     if lam != [1] * 14 and k_conjugate(lam, 6) != [1] * 14:
         assert moved678 < 2 * few(ennum(lam, 6)/2) and moved789 < 2 * few(ennum(lam, 6)/2)
     if moved678 == 0 and moved789 == 0:
-        assert is_binomial(lam, 6) or lam in mathcalS(6, 2, 14) + mathcalS(6, 3, 14) or k_conjugate(lam, 6) in mathcalS(6, 2, 14) + mathcalS(6, 3, 14)
+        assert is_binomial(lam, 6) or is_fully_commutative(lam, 6)
 
 #k=7
 for lam in Partitions(13, max_part=6):
@@ -67,8 +79,7 @@ for lam in Partitions(13, max_part=6):
     if lam != [1] * 13 and k_conjugate(lam, 7) != [1] * 13:
         assert moved789 < 2 * few(ennum(lam, 7)/2) and moved8910 < 2 * few(ennum(lam, 7)/2)
     if moved789 == 0 and moved8910 == 0:
-        assert is_binomial(lam, 7) or lam in mathcalS(7, 2, 13) + mathcalS(7, 3, 13) or k_conjugate(lam, 7) in mathcalS(7, 2, 13) + mathcalS(7, 3, 13)
-
+        assert is_binomial(lam, 7) or is_fully_commutative(lam, 7)
 
 #Proof of Lemma lem:special_magic_word
 #k, a = 5, 2
@@ -119,42 +130,31 @@ for lam in mathcalS(7, 3, 11):
 
 
 #Proof of Lemma lem:567
-for g in range(1,13):
-    print(g)
-    for lam in Partitions(g, max_part=4):
-        if is_binomial(lam,5):
-            continue
-        if lam == k_conjugate(lam, 5):
-            G = monpairgroup(lam,5)
-        else:
-            if 0 < moved_braid(5,lam,5) < few(ennum(lam,5)) or 0 < moved_braid(6,lam,5) < few(ennum(lam,5)):
+gdict = {5: 13, 6: 14, 7: 13}
+for k in range(5, 8):
+    print("k = ", k)
+    for g in range(1, gdict[k]):
+        print(g)
+        Checked = []
+        for lam in Partitions(g, max_part=k-1):
+            if k_conjugate(lam, k) in Checked:
                 continue
-            G = mongroup(lam,5)
-        assert contains_an(G, len(G.domain()))
-for g in range(1,14):
-    print(g)
-    for lam in Partitions(g, max_part=5):
-        if is_binomial(lam,6):
-            continue
-        if lam == k_conjugate(lam, 6):
-            G = monpairgroup(lam,6)
-        else:
-            if 0 < moved_braid(6,lam,6) < few(ennum(lam,6)) or 0 < moved_braid(7,lam,6) < few(ennum(lam,6)):
+            if is_binomial(lam, k):
+                Checked.append(lam)
                 continue
-            G = mongroup(lam,6)
-        assert contains_an(G, len(G.domain()))
-for g in range(1,13):
-    print(g)
-    for lam in Partitions(g, max_part=6):
-        if is_binomial(lam,7):
-            continue
-        if lam == k_conjugate(lam, 7):
-            G = monpairgroup(lam,7)
-        else:
-            if 0 < moved_braid(7,lam,7) < few(ennum(lam,7)) or 0 < moved_braid(8,lam,7) < few(ennum(lam,7)):
-                continue
-            G = mongroup(lam,7)
-        assert contains_an(G, len(G.domain()))
+            if lam == k_conjugate(lam, k):
+                if find_good_generator(lam, k, fewstar=True):
+                    Checked.append(lam)
+                    continue
+                G = monpairgroup(lam, k)
+            else:
+                if find_good_generator(lam, k):
+                    Checked.append(lam)
+                    continue
+                G = mongroup(lam, k)
+            assert contains_an(G, len(G.domain()))
+            Checked.append(lam)
+
 
 #Proofs of Lemma lem:special_commutation
 #k=8
@@ -213,10 +213,37 @@ for lam in Partitions(13, max_part=12):
         assert is_binomial(lam, 13)
 
 #k=14+
-for lam in Partitions(13, max_part=13):
+for lam in Partitions(13):
     moved54 = moved_toggle(5, 4, lam, 14)
     moved64 = moved_toggle(6, 4, lam, 14)
     if lam != [1] * 13 and k_conjugate(lam, 14) != [1] * 13:
         assert moved54 < 2 * few(ennum(lam, 14)/2) and moved64 < 2 * few(ennum(lam, 14)/2)
     if moved54 == 0 and moved64 == 0:
         assert is_binomial(lam, 14)
+
+
+#Proof for thm:the_end
+gdict = {8: 15, 9: 14, 10: 13, 11: 13, 12: 13, 13: 13}
+for k in range(8, 14):
+    print("k = ", k)
+    for g in range(1, gdict[k]):
+        print("g = ", g)
+        Checked = []
+        for lam in Partitions(g, max_part=k-1):
+            if k_conjugate(lam, k) in Checked:
+                continue
+            if is_binomial(lam,k):
+                Checked.append(lam)
+                continue
+            if lam == k_conjugate(lam, k):
+                if find_good_generator(lam, k, fewstar=True):
+                    Checked.append(lam)
+                    continue
+                G = monpairgroup(lam,k)
+            else:
+                if find_good_generator(lam, k):
+                    Checked.append(lam)
+                    continue
+                G = mongroup(lam, k)
+            assert contains_an(G, len(G.domain()))
+            Checked.append(lam)

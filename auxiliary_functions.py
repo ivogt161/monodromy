@@ -26,6 +26,15 @@ def is_transpose(r1, r2, k):
             return False
     return True
 
+#Input: a (k-1)-bounded partition p
+#Output: True iff p is fully commutative
+def is_fully_commutative(p, k):
+    a = p[0]
+    for j in range(1,len(p)):
+        if p[j] < a:
+            return len(p) - j <= k - a
+    return True
+
 #Input: a (k-1)-bounded partitiion p
 #Output: True if p is binomial, and False if it is not (as in equation eq:kbd)
 def is_binomial(p,k):
@@ -295,6 +304,22 @@ def pair_transitive(lam1, lam2, k):
 
     G = S.subgroup(Sgens)
     return G.is_transitive()
+
+def find_good_generator(lam, k, fewstar=False):
+    g = sum(lam)
+    if not fewstar:
+        F = few(ennum(lam,k))
+    if fewstar:
+        F = 2 * few(ennum(lam,k)/2)
+    for i in range(k-1, g-1):
+        if 0 < moved_braid(i,lam,k) < F:
+            return True
+    for j in range(2, g):
+        for a in range(2, k//2 + 1):
+                if 0 < moved_toggle(j, a, lam, k) < F:
+                    return True
+    return False
+
 
 def contains_an(G,n):
         return 2 * G.order() >= factorial(n)
