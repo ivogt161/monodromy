@@ -83,7 +83,7 @@ def moved(tau):
     H = PermutationGroup([tau], domain=S.domain())
     return len(S.domain()) - len(H.fixed_points())
 
-#Inputs: p is a (k-1)-bounded partition, (n,a) index a commutation in BK_{|p|} as in FIXME (n and n+1 are commuted when they are at distance +/-a mod k)
+#Inputs: p is a (k-1)-bounded partition, (n,a) index the commutation C_{n,a} in Comb_{|p|} as in Definition 2.13 (n and n+1 are commuted when they are at distance +/-a mod k)
 #Output: the number of k-tableaux on core(p) (equivalently, reduced words for the corresponding affine symmetric group element) that are moved by the commutation C_{n,a}
 def moved_toggle(n, a, p, k):
     if a % k == 1 or a % k == -1:
@@ -102,7 +102,7 @@ def moved_toggle(n, a, p, k):
             M += 1
     return M
 
-#Inputs: p is a (k-1)-bounded partition, (n,a) index a commutation in BK_{|p|} as in FIXME (n and n+1 are commuted when they are at distance +/-a mod k)
+#Inputs: p is a (k-1)-bounded partition, (n,a) index the commutation C_{n,a}
 #Output: True iff the commutation between n and n+1 at distance a moves some tableau to a tableau that is not its transpose
 def nonzero_transpose_toggle(n, a, p, k):
     if a % k == 1 or a % k == -1:
@@ -123,7 +123,7 @@ def nonzero_transpose_toggle(n, a, p, k):
                 return True
     return False
 
-#Inputs: p is a (k-1)-bounded partition, n indexes a braid in BK_{|p|} as in FIXME (n, n+1, and n+2 are braided when their distances allow)
+#Inputs: p is a (k-1)-bounded partition, n indexes a braid B_n in Comb_{|p|} as in Definition 2.13 (n, n+1, and n+2 are braided when their distances allow)
 #Output: the number of k-tableaux on core(p) (equivalently, reduced words for the corresponding affine symmetric group element) that are moved by the braid B_n
 def moved_braid(n, p, k):
     p = Partition(p)
@@ -191,12 +191,16 @@ def mon(p, k, returnwords=False):
         return gens, R
     return gens
 
+#Input: p is a (k-1)-bounded permutation
+#Output: the combinatorial monodromy group
 def mongroup(p, k):
     gens, R = mon(p,k,returnwords=True)
     S = SymmetricGroup(len(R))
     Sgens = [S(w) for w in gens.values()]
     return S.subgroup(Sgens)
 
+#Input: p is a (k-1)-bounded permutation that is self-dual (i.e., kconj(p) = p)
+#Output: the image combinatorial monodromy group in S_{N/2} given by the action on pairs of transpose tableaux
 def monpairgroup(p, k):
     p = Partition(p)
     if p != k_conjugate(p,k):
@@ -341,6 +345,7 @@ def find_good_generator(lam, k, fewstar=False):
                         return True
     return False
 
-
+#Input: a group G and a number n (where G is thought of as a subgroup of S_n)
+#Output: True iff order of G is at least n!/2 (i.e., if G is a subgroup of S_n, then it contains A_n)
 def contains_an(G,n):
         return 2 * G.order() >= factorial(n)

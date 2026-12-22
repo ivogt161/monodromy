@@ -1,6 +1,6 @@
 ####### Section 5 #######
 
-#proof of Lemmalem:small_N
+#proof of Lemma 5.3 (lem:small_N)
 for k in range(4,7):
     for g in range(6):
         for lam in Partitions(g, max_part = k-1):
@@ -13,7 +13,7 @@ for k in range(4,7):
 assert ennum((2, 1, 1, 1, 1), 7) == 5    
 
 
-#proof of Lemma lem:small_base_case
+#proof of Lemma 5.26 (lem:small_base_case)
 for k in range(4, 10):
     print("k is", k)
     if k == 4:
@@ -31,17 +31,17 @@ for k in range(4, 10):
 
 ####### Section 6 #######
 
-#proof of Lemma lem:1good_braid_k4
+#proof of Lemma 6.10 (lem:1good_braid_k4)
 for lam in Partitions(14, max_part=3):
     if lam != [1] * 14 and k_conjugate(lam, 4) != [1] * 14:
         assert moved_braid(5, lam, 4) < 2 * few(ennum(lam, 4)/2)
 
-#proof of Lemma lem:2good_braid_k4
+#proof of Lemma 6.11 (lem:2good_braid_k4)
 for lam in Partitions(7, max_part=3):
     if not is_binomial(lam, 4) and not is_hypercube(lam, 4):
         assert moved_braid(5, lam, 4) > 0
 
-#proof of Lemma lem:4
+#proof of Lemma 6.12 (lem:4)
 for g in range(1,14):
     print(g)
     for lam in Partitions(g, max_part=3):
@@ -53,7 +53,7 @@ for g in range(1,14):
             G = mongroup(lam,4)
         assert contains_an(G, len(G.domain()))
 
-#proof of Lemmas lem:good_braids_567 and lem:nonspecial_nonzero
+#proof of Lemmas 6.13 (lem:good_braids_567) and 6.14 (lem:nonspecial_nonzero)
 #k=5
 for lam in Partitions(13, max_part=4):
     moved567 = moved_braid(5, lam, 5)
@@ -81,7 +81,7 @@ for lam in Partitions(13, max_part=6):
     if moved789 == 0 and moved8910 == 0:
         assert is_binomial(lam, 7) or is_fully_commutative(lam, 7)
 
-#Proof of Lemma lem:special_magic_word
+#Proof of Lemma 6.18 (lem:special_magic_word)
 #k, a = 5, 2
 for lam in mathcalS(5, 2, 11):
     S = SymmetricGroup(ennum(lam, 5))
@@ -129,7 +129,7 @@ for lam in mathcalS(7, 3, 11):
     assert 0 < moved(M) < 2 * few(ennum(lam, 7)/2)
 
 
-#Proof of Lemma lem:567
+#Proof of Lemma 6.19 (lem:567)
 gdict = {5: 13, 6: 14, 7: 13}
 for k in range(5, 8):
     print("k = ", k)
@@ -156,7 +156,7 @@ for k in range(5, 8):
             Checked.append(lam)
 
 
-#Proofs of Lemma lem:special_commutation
+#Proofs of Lemma 6.20 (lem:special_commutation)
 #k=8
 for lam in Partitions(15, max_part=7):
     moved54 = moved_toggle(5, 4, lam, 8)
@@ -222,7 +222,7 @@ for lam in Partitions(13):
         assert is_binomial(lam, 14)
 
 
-#Proof for thm:the_end
+#Proof for Theorem 6.21 (thm:the_end)
 gdict = {8: 15, 9: 14, 10: 13, 11: 13, 12: 13, 13: 13, 14: 13, 15: 13, 16: 13, 17:13, 18: 13, 19: 13, 20:13}
 for k in range(8, 21):
     print("k = ", k)
