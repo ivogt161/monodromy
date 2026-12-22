@@ -102,6 +102,27 @@ def moved_toggle(n, a, p, k):
             M += 1
     return M
 
+#Inputs: p is a (k-1)-bounded partition, (n,a) index a commutation in BK_{|p|} as in FIXME (n and n+1 are commuted when they are at distance +/-a mod k)
+#Output: True iff the commutation between n and n+1 at distance a moves some tableau to a tableau that is not its transpose
+def nonzero_transpose_toggle(n, a, p, k):
+    if a % k == 1 or a % k == -1:
+        raise ValueError("Not a toggle distance")
+    p = Partition(p)
+    w = p.from_kbounded_to_reduced_word(k-1)
+    A = AffinePermutationGroup(['A', k-1, 1])
+    w = A.from_word(w)
+    R = w.reduced_words()
+    if p.size()<n+1:
+        return False
+    
+    for r in R:
+        r.reverse()
+        if (r[n-1] - r[n]- a) % k == 0 or (r[n-1] - r[n] + a) % k == 0:
+            Cr = r[:n-1] + [r[n], r[n-1]] + r[n+1:]
+            if not is_transpose(r, Cr, k):
+                return True
+    return False
+
 #Inputs: p is a (k-1)-bounded partition, n indexes a braid in BK_{|p|} as in FIXME (n, n+1, and n+2 are braided when their distances allow)
 #Output: the number of k-tableaux on core(p) (equivalently, reduced words for the corresponding affine symmetric group element) that are moved by the braid B_n
 def moved_braid(n, p, k):
@@ -241,13 +262,9 @@ def pair_transitive(lam1, lam2, k):
             if r1 != r2 and not is_transpose(r1, r2, k):
                 V.append((r1, r2))
     n = len(V)
-    #for v in range(len(V)):
-    #    print(v+1, V[v])
 
     Vi = {(tuple(V[i][0]), tuple(V[i][1])) : i for i in range(len(V))}
 
-    #R1i = {tuple(R1[i]):i for i in range(len(R1))}
-    #R2i = {tuple(R2[i]):i for i in range(len(R2))}
 
     n1 = len(R1)
     n2 = len(R2)
@@ -258,23 +275,22 @@ def pair_transitive(lam1, lam2, k):
 
     gens = []
 
-    #go through each possible toggle between i+1 and i+2 at distance m
+    #go through each possible toggle between i+1 and i+2
     for i in range(c1 - 1):
-        for m in range(2, floor((k + 2)/2)):
-            perm = []
-            for j in range(n):
-                if (V[j][0][i] - V[j][0][i + 1]) % k in (m, k - m):
-                    new1 = V[j][0][:i] + [V[j][0][i + 1], V[j][0][i]] + V[j][0][i + 2:]
-                else:
-                    new1 = V[j][0]
-                if (V[j][1][i] - V[j][1][i + 1]) % k in (m, k - m):
-                    new2 = V[j][1][:i] + [V[j][1][i + 1], V[j][1][i]] + V[j][1][i + 2:]
-                else:
-                    new2 = V[j][1]
-                perm.append(Vi[(tuple(new1), tuple(new2))]+1)
+        perm = []
+        for j in range(n):
+            if (V[j][0][i] - V[j][0][i + 1]) % k not in (0, 1, k-1):
+                new1 = V[j][0][:i] + [V[j][0][i + 1], V[j][0][i]] + V[j][0][i + 2:]
+            else:
+                new1 = V[j][0]
+            if (V[j][1][i] - V[j][1][i + 1]) % k not in (0, 1, k-1):
+                new2 = V[j][1][:i] + [V[j][1][i + 1], V[j][1][i]] + V[j][1][i + 2:]
+            else:
+                new2 = V[j][1]
+            perm.append(Vi[(tuple(new1), tuple(new2))]+1)
 
-            #the permutation perm is associate to the toggle between i+1 and i+2 at distance m
-            gens.append(perm)
+        #the permutation perm is associate to the toggle between i+1 and i+2
+        gens.append(perm)
 
     #go through the possible braids between i+1, i+2, i+3
     for i in range(c1 - 2):
@@ -293,9 +309,6 @@ def pair_transitive(lam1, lam2, k):
         #the permutation perm is associate to the braid between i+1, i+2 and i+3
         gens.append(perm)
 
-    #for g in gens:
-    #    print(g)
-
     S = SymmetricGroup(n)
     Sgens = [S(g) for g in gens]
 
@@ -305,6 +318,9 @@ def pair_transitive(lam1, lam2, k):
     G = S.subgroup(Sgens)
     return G.is_transitive()
 
+#Input: k-1 bounded partition lam
+#Output: True iff there exists C_{i,n} or B_i whose corresponding permutation on T^k(lam) moves nonzero number that is fewer than few(lam) 
+#(respectively, a nonzero number of transpose pair that is fewer than fewstar(lam) if fewstar = True)
 def find_good_generator(lam, k, fewstar=False):
     g = sum(lam)
     if not fewstar:
@@ -317,7 +333,12 @@ def find_good_generator(lam, k, fewstar=False):
     for j in range(2, g):
         for a in range(2, k//2 + 1):
                 if 0 < moved_toggle(j, a, lam, k) < F:
-                    return True
+                    #in the following case: additionally check that moves a nonzero number of transpose pairs
+                    if j == 2 and fewstar:
+                        if nonzero_transpose_toggle(j, a, lam, k):
+                            return True
+                    else:
+                        return True
     return False
 
 

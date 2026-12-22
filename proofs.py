@@ -1,16 +1,16 @@
 ####### Section 5 #######
 
 #proof of Lemmalem:small_N
-k=4
-for g in range(5):
-    for lam in Partitions(g, max_part = k-1):
-        if ennum(lam, k) == 2:
-            assert lam in [[2, 2], [2, 1], [2, 1, 1]]
-k=5
-for g in range(5):
-    for lam in Partitions(g, max_part = k-1):
-        if ennum(lam, k) == 2:
-            assert lam in [[2, 2], [2, 1]]          
+for k in range(4,7):
+    for g in range(6):
+        for lam in Partitions(g, max_part = k-1):
+            if ennum(lam, k) == 2:
+                if k == 4:
+                    assert lam in [[2, 2], [2, 1], [2, 1, 1]]
+                else:
+                    assert lam in [[2, 2], [2, 1]]
+    assert ennum((2, 1, 1, 1, 1), k) == 4
+assert ennum((2, 1, 1, 1, 1), 7) == 5    
 
 
 #proof of Lemma lem:small_base_case
@@ -223,8 +223,8 @@ for lam in Partitions(13):
 
 
 #Proof for thm:the_end
-gdict = {8: 15, 9: 14, 10: 13, 11: 13, 12: 13, 13: 13}
-for k in range(8, 14):
+gdict = {8: 15, 9: 14, 10: 13, 11: 13, 12: 13, 13: 13, 14: 13, 15: 13, 16: 13, 17:13, 18: 13, 19: 13, 20:13}
+for k in range(8, 21):
     print("k = ", k)
     for g in range(1, gdict[k]):
         print("g = ", g)
